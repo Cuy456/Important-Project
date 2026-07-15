@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>MediYa - Telemedicina al Instante</title>
+  <meta name="description" content="Agenda citas médicas, revisa tus recetas y tu pasaporte médico desde tu celular.">
+
+  <!-- PWA: Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FF7A45">
+
+  <!-- PWA: Favicons / Android / Chrome -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <!-- PWA: iOS / Safari specific -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MediYa">
+
+  <!-- Google Fonts: Outfit (modern tech-clinical font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <!-- Background decorative blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <!-- Main Device Container (Simulated Smartphone) -->
+  <div id="device-wrapper">
+    <div id="phone-container">
+      
+      <!-- Phone Notch / Dynamic Island -->
+      <div class="phone-notch"></div>
+      
+      <!-- Phone Speaker -->
+      <div class="phone-speaker"></div>
+
+      <!-- Phone Status Bar -->
+      <div class="status-bar">
+        <span class="status-time" id="status-time">12:00</span>
+        <div class="status-icons">
+          <i data-lucide="signal" class="status-icon"></i>
+          <i data-lucide="wifi" class="status-icon"></i>
+          <i data-lucide="battery" class="status-icon"></i>
+        </div>
+      </div>
+
+      <!-- Main Screen Content Area -->
+      <div id="screen-content">
+
+        <!-- ==================== SCREEN: WELCOME / SPLASH ==================== -->
+        <section id="screen-welcome" class="app-screen active">
+          <div class="welcome-container">
+            <div class="welcome-logo-area animate-fade-in">
+              <div class="logo-circle">
+                <i data-lucide="activity" class="logo-icon"></i>
+              </div>
+              <h1 class="logo-title">MediYa</h1>
+              <p class="logo-subtitle">Tu salud en tus manos</p>
+            </div>
+            
+            <div class="welcome-actions animate-slide-up">
+              <button class="btn btn-primary" onclick="navigateTo('screen-register')">
+                <i data-lucide="user-plus"></i> Crear una Cuenta
+              </button>
+              <button class="btn btn-secondary" onclick="navigateTo('screen-login')">
+                <i data-lucide="log-in"></i> Iniciar Sesión
+              </button>
+              <button class="btn btn-text btn-settings-toggle" onclick="navigateTo('screen-settings')">
+                <i data-lucide="settings"></i> Configurar Base de Datos
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: REGISTER ==================== -->
+        <section id="screen-register" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-welcome')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Crear Cuenta</h2>
+            <div class="header-placeholder"></div>
+          </div>
+          
+          <form id="form-register" class="screen-body" onsubmit="handleRegister(event)">
+            <p class="section-desc">Ingresa tus datos personales para registrarte en el sistema de telemedicina.</p>
+            
+            <div class="form-group">
+              <label for="reg-name">Nombre Completo</label>
+              <div class="input-wrapper">
+                <i data-lucide="user" class="input-icon"></i>
+                <input type="text" id="reg-name" placeholder="Ej. Juan Pérez" required>
+              </div>
+            </div>
+
+            <div class="form-group-row">
+              <div class="form-group">
+                <label for="reg-age">Edad</label>
+                <div class="input-wrapper">
+                  <input type="number" id="reg-age" min="1" max="120" placeholder="Ej. 28" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="reg-dni">DNI</label>
+                <div class="input-wrapper">
+                  <input type="text" id="reg-dni" placeholder="Ej. 12345678" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-email">Correo Electrónico</label>
+              <div class="input-wrapper">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="reg-email" placeholder="juan@correo.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-phone">Número de Teléfono</label>
+              <div class="input-wrapper">
+                <i data-lucide="phone" class="input-icon"></i>
+                <input type="tel" id="reg-phone" placeholder="987654321" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password">Contraseña</label>
+              <div class="input-wrapper">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+              </div>
+            </div>
+
+            <div class="form-group-checkbox">
+              <input type="checkbox" id="reg-terms" required>
+              <label for="reg-terms" style="display: inline;">Acepto los </label>
+              <button type="button" class="btn-link" onclick="openTermsModal()">términos y condiciones del uso de la información</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit">
+              <i data-lucide="user-plus"></i> Crear Cuenta
+            </button>
+            
+            <p class="auth-switch">¿Ya tienes una cuenta? <span onclick="navigateTo('screen-login')">Inicia sesión aquí</span></p>
+          </form>
+        </section>
+
+        <!-- ==================== SCREEN: LOGIN ==================== -->
+        <section id="screen-login" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-welcome')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Iniciar Sesión</h2>
+            <div class="header-placeholder"></div>
+          </div>
+          
+          <form id="form-login" class="screen-body" onsubmit="handleLogin(event)">
+            <p class="section-desc">Ingresa tus credenciales para acceder a tu panel de salud.</p>
+            
+            <div class="form-group">
+              <label for="login-email">Correo Electrónico</label>
+              <div class="input-wrapper">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="login-email" placeholder="juan@correo.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Contraseña</label>
+              <div class="input-wrapper">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="login-password" placeholder="Ingresa tu contraseña" required>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-submit">
+              <i data-lucide="log-in"></i> Acceder
+            </button>
+            
+            <p class="auth-switch">¿No tienes cuenta? <span onclick="navigateTo('screen-register')">Regístrate aquí</span></p>
+          </form>
+        </section>
+
+        <!-- ==================== SCREEN: HOME / MAIN MENU ==================== -->
+        <section id="screen-home" class="app-screen">
+          <div class="home-header">
+            <div class="user-welcome">
+              <div class="user-avatar" id="home-avatar">U</div>
+              <div class="welcome-text">
+                <span class="welcome-greet" data-i18n="greet">Hola,</span>
+                <span class="user-name" id="home-user-name">Usuario</span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <!-- Language Selector -->
+              <div class="lang-selector-wrap">
+                <select id="lang-selector" class="lang-select" onchange="changeLang(this.value)" title="Idioma / Language">
+                  <option value="es">🇵🇪 ES</option>
+                  <option value="en">🇺🇸 EN</option>
+                  <option value="ay">🏔️ AY</option>
+                  <option value="qu">🌿 QU</option>
+                </select>
+              </div>
+              <button class="btn-icon" onclick="navigateTo('screen-settings')">
+                <i data-lucide="user-cog"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="screen-body home-body">
+            
+            <!-- Quick Stat Banner -->
+            <div class="health-card animate-fade-in">
+              <div class="health-card-header">
+                <i data-lucide="shield-check" class="health-icon"></i>
+                <div>
+                  <h4>Tu salud está protegida</h4>
+                  <p id="health-card-desc">Base de datos remota sincronizada</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Slots Banner — San Juan de Lurigancho -->
+            <div class="slots-banner animate-fade-in" id="slots-banner">
+              <div class="slots-left">
+                <div class="slots-district-pill">
+                  <i data-lucide="map-pin"></i>
+                  <span>San Juan de Lurigancho</span>
+                </div>
+                <p class="slots-label">Cupos disponibles hoy</p>
+              </div>
+              <div class="slots-right">
+                <div class="slots-count-ring">
+                  <span class="slots-count-num" id="slots-count-num">200</span>
+                </div>
+                <span class="slots-of-label">de 200</span>
+              </div>
+            </div>
+
+            <div class="menu-sections">
+              <h3 class="menu-title">¿Qué deseas hacer hoy?</h3>
+
+              <!-- Core Option 1: Book Appointment (Agendar Cita) -->
+              <div class="menu-option-card animate-slide-up" onclick="startBookingFlow()">
+                <div class="option-icon-box orange">
+                  <i data-lucide="calendar-plus"></i>
+                </div>
+                <div class="option-details">
+                  <h4>Agendar Cita con Médicos</h4>
+                  <p>Busca un especialista y reserva una videoconsulta de inmediato.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+              </div>
+
+              <!-- Core Option 2: Prescribed Medicines (Medicamentos Recetados) -->
+              <div class="menu-option-card animate-slide-up delay-1" onclick="navigateTo('screen-prescriptions')">
+                <div class="option-icon-box pastel-orange">
+                  <i data-lucide="pill"></i>
+                </div>
+                <div class="option-details">
+                  <h4>Medicamentos Recetados</h4>
+                  <p>Revisa tus recetas activas, dosis indicadas y descárgalas.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+              </div>
+
+              <!-- Core Option 3: Offline Mode (Consultas Offline) -->
+              <div class="menu-option-card animate-slide-up delay-2" onclick="navigateTo('screen-offline')">
+                <div class="option-icon-box pastel-orange" style="background-color: #E0F2FE; color: #0284C7;">
+                  <i data-lucide="wifi-off"></i>
+                </div>
+                <div class="option-details">
+                  <h4>Consultas Offline</h4>
+                  <p>Escribe tus síntomas sin conexión y sincronízalos después.</p>
+                </div>
+                <i data-lucide="chevron-right" class="arrow-icon"></i>
+              </div>
+
+            </div>
+
+            <!-- Next Scheduled Appointment section -->
+            <div class="upcoming-appointment animate-slide-up delay-2">
+              <h3 class="menu-title">Próxima Consulta</h3>
+              <div id="upcoming-appointment-card" class="appointment-card empty">
+                <i data-lucide="calendar"></i>
+                <p id="upcoming-appointment-text">No tienes citas programadas por el momento.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: OFFLINE MODE ==================== -->
+        <section id="screen-offline" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-home')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Modo Offline</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body">
+            <!-- Toggle de Red Interactivo -->
+            <div class="network-toggle-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div class="network-icon-circle" id="network-icon-circle">
+                    <i data-lucide="wifi" id="network-icon"></i>
+                  </div>
+                  <div>
+                    <strong id="network-status-label">Estado: En Línea</strong>
+                    <p style="font-size:11px;color:var(--text-muted);margin:0;" id="network-status-desc">Conexión activa con el servidor</p>
+                  </div>
+                </div>
+                <!-- Toggle Switch -->
+                <label class="switch">
+                  <input type="checkbox" id="network-toggle-checkbox" checked onchange="toggleNetworkMode(this.checked)">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Redactar Consulta -->
+            <div class="offline-consult-card" style="margin-top: 16px;">
+              <h3 class="booking-section-title" style="margin-top:0;"><i data-lucide="message-square"></i> Redactar Consulta</h3>
+              <p class="booking-section-desc" style="margin-bottom:8px;">Describe tus síntomas a detalle para enviarla al médico cuando haya conexión.</p>
+              
+              <div class="form-group">
+                <label for="offline-symptoms">Síntomas / Motivo de consulta</label>
+                <textarea class="medical-textarea" id="offline-symptoms" placeholder="Ej. Presento dolor de cabeza persistente hace 2 días, fiebre leve y dolor de garganta..." style="min-height:100px;margin-bottom:12px;"></textarea>
+              </div>
+
+              <button class="btn btn-primary" id="btn-send-offline" onclick="sendOfflineConsult()" style="width:100%;">
+                <i data-lucide="send"></i> Enviar Consulta
+              </button>
+            </div>
+
+            <!-- Divisor -->
+            <div class="offline-divider">
+              <span>Sincronización</span>
+            </div>
+
+            <!-- Lista de consultas pendientes -->
+            <div class="pending-sync-section">
+              <h3 class="booking-section-title" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">
+                <span>Consultas pendientes de sincronizar</span>
+                <span class="pending-badge" id="pending-count-badge">0</span>
+              </h3>
+              <div class="pending-list" id="pending-consults-list">
+                <!-- Se llena dinámicamente -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: SELECT DOCTOR ==================== -->
+        <section id="screen-doctors" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-home')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2 id="doctors-screen-title">Seleccionar Médico</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body">
+
+            <!-- === VISTA 1: CUADRÍCULA DE ESPECIALIDADES === -->
+            <div id="view-specialties">
+              <p class="section-desc" style="margin-bottom:14px;">Elige la especialidad que necesitas para tu consulta médica.</p>
+              <div class="specialties-emoji-grid" id="specialties-emoji-grid">
+                <!-- Generado dinámicamente por JS -->
+              </div>
+            </div>
+
+            <!-- === VISTA 2: DOCTORES DE LA ESPECIALIDAD === -->
+            <div id="view-doctors-in-specialty" style="display:none;">
+              <!-- Barra de búsqueda -->
+              <div class="search-box" style="margin-bottom:14px;">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="doctor-search-input" placeholder="Buscar por nombre..." oninput="filterDoctors()">
+              </div>
+              <!-- Doctors List Container -->
+              <div class="doctors-list" id="doctors-list-container">
+                <!-- Doctores cargados dinámicamente -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: BOOKING CALENDAR ==================== -->
+        <section id="screen-booking" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-doctors')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Agendar Cita</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body booking-body">
+            
+            <!-- Mini Doctor Info Card -->
+            <div class="mini-doctor-card" id="booking-doctor-card">
+              <!-- Doctor details filled dynamically -->
+            </div>
+
+            <h3 class="booking-section-title"><i data-lucide="calendar"></i> Selecciona un Día</h3>
+            <p class="booking-section-desc">Selecciona una fecha disponible en el calendario (días habilitados en naranja pastel).</p>
+            
+            <!-- Calendar Container -->
+            <div class="calendar-container">
+              <div class="calendar-header">
+                <button type="button" class="btn-cal-nav" id="cal-prev-month"><i data-lucide="chevron-left"></i></button>
+                <span class="calendar-month-year" id="cal-month-year">Junio 2026</span>
+                <button type="button" class="btn-cal-nav" id="cal-next-month"><i data-lucide="chevron-right"></i></button>
+              </div>
+              <div class="calendar-weekdays">
+                <span>Do</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span>
+              </div>
+              <div class="calendar-days" id="calendar-days-grid">
+                <!-- Days filled dynamically -->
+              </div>
+            </div>
+
+            <h3 class="booking-section-title"><i data-lucide="clock"></i> Horarios Disponibles</h3>
+            <div class="time-slots-container" id="time-slots-grid">
+              <!-- Time slots filled dynamically -->
+            </div>
+
+            <div class="booking-action-footer">
+              <button class="btn btn-primary" id="btn-confirm-booking" disabled onclick="confirmBooking()">
+                <i data-lucide="check-circle"></i> Confirmar Cita Médica
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: APPOINTMENT DETAILS & ZOOM LINK ==================== -->
+        <!-- Added screen to show appointment details and contact doctor via Zoom link -->
+        <section id="screen-appointment-detail" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-home')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Sala de Teleconsulta</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body detail-body animate-fade-in">
+            <div class="email-notice-card">
+              <i data-lucide="mail"></i>
+              <p>Hemos enviado los detalles completos de la cita médica a tu correo electrónico registrado.</p>
+            </div>
+
+            <!-- Doctor Information Credential -->
+            <div class="detail-doctor-card" id="detail-doctor-container">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Virtual Consultation Info Box -->
+            <div class="zoom-room-card animate-slide-up">
+              <div class="zoom-logo-wrapper">
+                <i data-lucide="video" class="zoom-icon"></i>
+                <div>
+                  <h4>Videollamada con el Médico</h4>
+                  <p>Acceso seguro provisto por Zoom Healthcare</p>
+                </div>
+              </div>
+              
+              <div class="zoom-credentials">
+                <div class="zoom-cred-item">
+                  <span class="cred-lbl">ID de Reunión:</span>
+                  <span class="cred-val" id="zoom-meeting-id">845 2012 2026</span>
+                </div>
+                <div class="zoom-cred-item">
+                  <span class="cred-lbl">Código de Acceso:</span>
+                  <span class="cred-val">mediya</span>
+                </div>
+              </div>
+
+              <!-- Button to open Zoom link directly -->
+              <a href="#" target="_blank" id="btn-join-zoom" class="btn btn-zoom animate-pop-in">
+                <i data-lucide="video"></i> Conectar por Zoom
+              </a>
+            </div>
+
+            <button class="btn btn-outline" style="margin-top: 15px;" onclick="navigateTo('screen-home')">
+              <i data-lucide="home"></i> Volver al Menú Principal
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: PRESCRIPTIONS ==================== -->
+        <section id="screen-prescriptions" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-home')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Mis Recetas</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body">
+            <p class="section-desc">Aquí encontrarás los medicamentos recetados por tus doctores.</p>
+            
+            <div class="prescriptions-list" id="prescriptions-list-container">
+              <!-- Prescriptions will be loaded here dynamically via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SCREEN: SETTINGS / MANAGE ACCOUNT ==================== -->
+        <section id="screen-settings" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" id="settings-back-btn" onclick="navigateTo('screen-home')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Manejar Cuenta</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body settings-body">
+
+            <!-- Tab switcher -->
+            <div class="settings-tabs">
+              <button class="settings-tab-btn active" id="tab-btn-account" onclick="switchSettingsTab('account')">
+                <i data-lucide="user-cog"></i> Mi Cuenta
+              </button>
+              <button class="settings-tab-btn" id="tab-btn-medical" onclick="switchSettingsTab('medical')">
+                <i data-lucide="file-heart"></i> Historial
+              </button>
+              <button class="settings-tab-btn" id="tab-btn-points" onclick="switchSettingsTab('points')">
+                <i data-lucide="star"></i> Puntos
+              </button>
+            </div>
+
+            <!-- ===== PANEL 1: MI CUENTA ===== -->
+            <div class="settings-panel active" id="panel-account">
+              <p class="section-desc" style="margin-bottom:12px;">Actualiza tus datos de contacto y seguridad del paciente.</p>
+              <form id="form-manage-account" onsubmit="handleUpdateAccount(event)">
+                <div class="form-group">
+                  <label for="acc-name">Nombre Completo (Solo lectura)</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" id="acc-name" readonly style="background-color:var(--border-color);color:var(--text-muted);cursor:not-allowed;">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="acc-dni">DNI (Solo lectura)</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="shield" class="input-icon"></i>
+                    <input type="text" id="acc-dni" readonly style="background-color:var(--border-color);color:var(--text-muted);cursor:not-allowed;">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="acc-email">Correo Electronico</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="mail" class="input-icon"></i>
+                    <input type="email" id="acc-email" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="acc-phone">Numero de Telefono</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="phone" class="input-icon"></i>
+                    <input type="tel" id="acc-phone" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="acc-password">Nueva Contrasena (dejar en blanco para no cambiar)</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="lock" class="input-icon"></i>
+                    <input type="password" id="acc-password" placeholder="Ingresa nueva contrasena si deseas cambiarla">
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top:10px;width:100%;">
+                  <i data-lucide="save"></i> Guardar Cambios
+                </button>
+              </form>
+
+              <hr style="border:0;border-top:1px solid var(--border-color);margin:16px 0;">
+
+              <button class="btn btn-danger" id="btn-logout" onclick="handleLogout()">
+                <i data-lucide="log-out"></i> Cerrar Sesion del Paciente
+              </button>
+
+              <details class="advanced-db-settings" style="font-size:12px;color:var(--text-muted);">
+                <summary style="cursor:pointer;padding:10px 0;font-weight:600;">Configuracion de Base de Datos (Avanzado)</summary>
+                <div style="margin-top:10px;display:flex;flex-direction:column;gap:12px;">
+                  <div class="db-status-badge disconnected" id="db-status-badge">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Desconectado (Modo Demo Local)</span>
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-db-url">URL de Base de Datos Turso</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="link" class="input-icon"></i>
+                      <input type="text" id="settings-db-url" placeholder="libsql://tu-db.turso.io" value="libsql://datos-del-registro-cafeconredbull.aws-us-east-2.turso.io">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-db-token">Token de Autenticacion Turso</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="key" class="input-icon"></i>
+                      <input type="password" id="settings-db-token" placeholder="Ingresa tu TURSO_AUTH_TOKEN">
+                    </div>
+                  </div>
+                  <div class="form-group-checkbox" style="gap:8px;margin:5px 0;">
+                    <input type="checkbox" id="settings-demo-mode" checked onchange="toggleDemoMode(this.checked)">
+                    <label for="settings-demo-mode">Usar Modo Demo Local (guarda en localStorage)</label>
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-secondary btn-submit" onclick="saveDatabaseConfig()" style="font-size:12px;padding:10px;">Guardar Conexion</button>
+                    <button type="button" class="btn btn-outline btn-submit" id="btn-init-tables" onclick="initializeRemoteTables()" style="font-size:12px;padding:10px;">Crear Tablas</button>
+                  </div>
+                  <div class="db-debug-output" id="db-debug-output" style="max-height:80px;"></div>
+                </div>
+              </details>
+            </div>
+
+            <!-- ===== PANEL 2: HISTORIAL MEDICO (FORMATO PASAPORTE) ===== -->
+            <div class="settings-panel" id="panel-medical">
+
+              <!-- === VISTA PASAPORTE (por defecto) === -->
+              <div id="passport-view">
+
+                <!-- Encabezado del pasaporte -->
+                <div class="passport-card">
+                  <div class="passport-header">
+                    <div class="passport-header-left">
+                      <div class="passport-logo">
+                        <i data-lucide="shield-check"></i>
+                      </div>
+                      <div>
+                        <div class="passport-title-label">MediYa</div>
+                        <div class="passport-subtitle">Pasaporte Médico Digital</div>
+                      </div>
+                    </div>
+                    <div class="passport-flag">🇵🇪</div>
+                  </div>
+
+                  <!-- Foto + datos principales -->
+                  <div class="passport-identity">
+                    <div class="passport-photo" id="passport-photo-initials">?</div>
+                    <div class="passport-identity-data">
+                      <div class="passport-field">
+                        <span class="pf-label">APELLIDOS Y NOMBRES / SURNAME AND GIVEN NAMES</span>
+                        <span class="pf-value" id="pp-name">—</span>
+                      </div>
+                      <div class="passport-field">
+                        <span class="pf-label">DNI / NATIONAL ID</span>
+                        <span class="pf-value" id="pp-dni">—</span>
+                      </div>
+                      <div class="passport-field-row">
+                        <div class="passport-field">
+                          <span class="pf-label">SANGRE / BLOOD</span>
+                          <span class="pf-value blood-badge" id="pp-blood">—</span>
+                        </div>
+                        <div class="passport-field">
+                          <span class="pf-label">CENTRO / CENTER</span>
+                          <span class="pf-value" id="pp-center">—</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ID médico y barra de escaneo -->
+                  <div class="passport-mrz" id="pp-mrz">MEDIYA&lt;&lt;PASAPORTE&lt;DIGITAL&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+                </div>
+
+                <!-- Secciones de información clínica -->
+                <div class="passport-sections">
+                  <div class="pp-section">
+                    <div class="pp-section-header">
+                      <i data-lucide="alert-triangle"></i>
+                      <span>Alergias Conocidas</span>
+                    </div>
+                    <p class="pp-section-body" id="pp-allergies">Sin información registrada</p>
+                  </div>
+                  <div class="pp-section">
+                    <div class="pp-section-header">
+                      <i data-lucide="activity"></i>
+                      <span>Enfermedades Crónicas</span>
+                    </div>
+                    <p class="pp-section-body" id="pp-chronic">Sin información registrada</p>
+                  </div>
+                  <div class="pp-section">
+                    <div class="pp-section-header">
+                      <i data-lucide="pill"></i>
+                      <span>Medicamentos Activos</span>
+                    </div>
+                    <p class="pp-section-body" id="pp-meds">Sin información registrada</p>
+                  </div>
+                  <div class="pp-section">
+                    <div class="pp-section-header">
+                      <i data-lucide="scissors"></i>
+                      <span>Cirugías Previas</span>
+                    </div>
+                    <p class="pp-section-body" id="pp-surgeries">Sin información registrada</p>
+                  </div>
+                </div>
+
+                <!-- QR Code para médicos -->
+                <div class="passport-qr-section">
+                  <div class="qr-wrapper">
+                    <div id="passport-qr-canvas"></div>
+                  </div>
+                  <div class="qr-info">
+                    <strong>Acceso Médico Rápido</strong>
+                    <p>El médico puede escanear este QR para acceder al historial clínico completo</p>
+                    <span class="qr-id-chip" id="qr-patient-id">ID: —</span>
+                  </div>
+                </div>
+
+                <button class="btn btn-outline" onclick="toggleMedicalEdit(true)" style="width:100%;margin-top:4px;">
+                  <i data-lucide="edit-3"></i> Editar Historial Médico
+                </button>
+              </div>
+
+              <!-- === VISTA EDICIÓN (oculta por defecto) === -->
+              <div id="medical-edit-view" style="display:none;">
+                <button class="btn btn-ghost" onclick="toggleMedicalEdit(false)" style="width:100%;margin-bottom:12px;gap:6px;">
+                  <i data-lucide="arrow-left"></i> Volver al Pasaporte
+                </button>
+
+                <form id="form-medical-history" onsubmit="handleSaveMedicalHistory(event)">
+                  <div class="medical-section-title"><i data-lucide="id-card"></i> Datos de Identificación</div>
+                  <div class="form-group">
+                    <label for="med-name">Nombre Completo (Solo lectura)</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="user" class="input-icon"></i>
+                      <input type="text" id="med-name" readonly style="background-color:var(--border-color);color:var(--text-muted);cursor:not-allowed;">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="med-dni">DNI (Solo lectura)</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="shield" class="input-icon"></i>
+                      <input type="text" id="med-dni" readonly style="background-color:var(--border-color);color:var(--text-muted);cursor:not-allowed;">
+                    </div>
+                  </div>
+
+                  <div class="medical-section-title"><i data-lucide="heart-pulse"></i> Información Médica General</div>
+                  <div class="form-group">
+                    <label for="med-blood-type">Tipo de Sangre</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="droplets" class="input-icon"></i>
+                      <select id="med-blood-type" style="flex:1;border:none;background:transparent;font-size:14px;font-family:inherit;color:var(--text-main);outline:none;padding:2px 0;">
+                        <option value="">Desconocido</option>
+                        <option value="A+">A+</option><option value="A-">A-</option>
+                        <option value="B+">B+</option><option value="B-">B-</option>
+                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                        <option value="O+">O+</option><option value="O-">O-</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="med-health-center">Centro de Salud</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="building-2" class="input-icon"></i>
+                      <input type="text" id="med-health-center" placeholder="Ej. Clínica San Borja">
+                    </div>
+                  </div>
+
+                  <div class="medical-section-title"><i data-lucide="alert-triangle"></i> Alergias Conocidas</div>
+                  <textarea class="medical-textarea" id="med-allergies" placeholder="Ej. Penicilina, Polen, Mariscos, Latex..."></textarea>
+
+                  <div class="medical-section-title"><i data-lucide="activity"></i> Enfermedades Crónicas</div>
+                  <textarea class="medical-textarea" id="med-chronic" placeholder="Ej. Diabetes tipo 2, Hipertensión arterial, Asma bronquial..."></textarea>
+
+                  <div class="medical-section-title"><i data-lucide="pill"></i> Medicamentos Activos</div>
+                  <textarea class="medical-textarea" id="med-active-meds" placeholder="Ej. Metformina 500mg (diario), Losartan 50mg (mañana)..."></textarea>
+
+                  <div class="medical-section-title"><i data-lucide="scissors"></i> Cirugías Previas</div>
+                  <textarea class="medical-textarea" id="med-surgeries" placeholder="Ej. Apendicectomía (2018), Cirugía de rodilla (2022)..."></textarea>
+
+                  <button type="submit" class="btn btn-primary" style="margin-top:16px;width:100%;">
+                    <i data-lucide="save"></i> Guardar Historial Médico
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- ===== PANEL 3: DESCUENTOS Y PUNTOS ===== -->
+            <div class="settings-panel" id="panel-points">
+              <p class="section-desc" style="margin-bottom:4px;">Acumula puntos con cada cita y canjealos por descuentos exclusivos.</p>
+
+              <!-- Tarjeta de puntos totales -->
+              <div class="points-hero-card">
+                <div class="points-hero-left">
+                  <div class="points-star-icon"><i data-lucide="star"></i></div>
+                  <div>
+                    <span class="points-total-label">Tus Puntos</span>
+                    <div class="points-total-num" id="points-total-display">0</div>
+                  </div>
+                </div>
+                <div class="points-per-appt">
+                  <i data-lucide="calendar-check"></i>
+                  <span>+20 pts<br>por cita</span>
+                </div>
+              </div>
+
+              <!-- Barra de progreso hacia descuento -->
+              <div class="points-progress-section">
+                <div class="points-progress-header">
+                  <span class="points-progress-title">Progreso hacia descuento</span>
+                  <span class="points-progress-fraction" id="points-progress-fraction">0 / 100</span>
+                </div>
+
+                <div class="points-bar-container" id="points-bar-container" onclick="claimDiscount()">
+                  <div class="points-bar-fill" id="points-bar-fill" style="width:0%">
+                    <span class="points-bar-percent" id="points-bar-percent">0%</span>
+                  </div>
+                  <!-- Ícono de candado que cambia a estrella al completar -->
+                  <div class="points-bar-lock" id="points-bar-lock">
+                    <i data-lucide="lock" id="points-lock-icon"></i>
+                  </div>
+                </div>
+
+                <div class="points-reward-hint" id="points-reward-hint">
+                  <i data-lucide="tag"></i>
+                  <span>Completa la barra para obtener un <strong>50% de descuento</strong> en tu próxima cita</span>
+                </div>
+
+                <!-- Mensaje cuando la barra está llena -->
+                <div class="points-claim-ready" id="points-claim-ready" style="display:none;">
+                  <div class="claim-glow-ring">
+                    <i data-lucide="gift"></i>
+                  </div>
+                  <div>
+                    <strong>¡Descuento disponible!</strong>
+                    <p>Toca la barra para canjear tu 50% de descuento en tu próxima cita.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Historial de puntos -->
+              <div class="points-history-section">
+                <div class="medical-section-title"><i data-lucide="history"></i> Historial de Puntos</div>
+                <div id="points-history-list" class="points-history-list">
+                  <p style="font-size:12px;color:var(--text-light);text-align:center;padding:12px 0;">Aun no tienes puntos acumulados. ¡Agenda tu primera cita!</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: PAYMENT ==================== -->
+        <section id="screen-payment" class="app-screen">
+          <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('screen-booking')">
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <h2>Pago de Consulta</h2>
+            <div class="header-placeholder"></div>
+          </div>
+
+          <div class="screen-body">
+            <!-- Summary banner -->
+            <div class="payment-summary-card" id="payment-summary-card">
+              <!-- Filled dynamically -->
+            </div>
+
+            <!-- Payment method toggle -->
+            <div class="payment-method-tabs">
+              <button class="pay-tab-btn active" id="pay-tab-card" onclick="switchPaymentTab('card')">
+                <i data-lucide="credit-card"></i> Tarjeta
+              </button>
+              <button class="pay-tab-btn" id="pay-tab-yape" onclick="switchPaymentTab('yape')">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Icono_de_la_aplicación_Yape.png" alt="Yape" style="height:18px;object-fit:contain;"> Yape
+              </button>
+            </div>
+
+            <!-- ===== Panel: Tarjeta de Credito ===== -->
+            <div class="payment-panel active" id="panel-card">
+              <form id="form-card-payment" onsubmit="handleCardPayment(event)" autocomplete="off">
+                <div class="form-group">
+                  <label for="card-name">Nombre en la Tarjeta</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" id="card-name" placeholder="Como aparece en la tarjeta" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="card-number">Numero de Tarjeta</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="credit-card" class="input-icon"></i>
+                    <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)" required>
+                  </div>
+                </div>
+                <div class="form-group-row">
+                  <div class="form-group">
+                    <label for="card-expiry">Vencimiento</label>
+                    <div class="input-wrapper">
+                      <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="card-cvv">CVV</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="lock" class=""></i>
+                      <input type="password" id="card-cvv" placeholder="123" maxlength="4" required>
+                    </div>
+                  </div>
+                </div>
+                <p style="font-size:10px;color:var(--text-muted);margin:-4px 0 10px;display:flex;align-items:center;gap:4px;">
+                  <i data-lucide="shield-check" style="width:12px;height:12px;color:var(--success);"></i>
+                  Pago cifrado con tecnologia SSL/TLS 256-bit
+                </p>
+                <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-pay-card">
+                  <i data-lucide="lock"></i> Pagar y Confirmar Cita
+                </button>
+              </form>
+            </div>
+
+            <!-- ===== Panel: Yape ===== -->
+            <div class="payment-panel" id="panel-yape">
+              <div class="yape-card animate-slide-up">
+                <div class="yape-header">
+                  <div class="yape-logo-circle">
+                    <img src="https://marketingperu.beglobal.biz/wp-content/uploads/2025/06/logo-yape-bolivia-png.png" alt="Yape" style="height:28px;object-fit:contain;">
+                  </div>
+                  <div>
+                    <h4>Transferir por Yape</h4>
+                    <p>Pago movil rapido y seguro</p>
+                  </div>
+                </div>
+                <div class="yape-number-box">
+                  <span class="yape-lbl">Numero de Yape</span>
+                  <span class="yape-num">+51 994 677 070</span>
+                </div>
+                <div class="yape-instructions">
+                  <div class="yape-step"><span class="step-num">1</span><span>Abre tu app de Yape en tu celular.</span></div>
+                  <div class="yape-step"><span class="step-num">2</span><span>Busca el numero <strong>+51 994 677 070</strong> y realiza la transferencia por el monto de la consulta.</span></div>
+                  <div class="yape-step"><span class="step-num">3</span><span>Presiona el boton de abajo para confirmar que realizaste el pago.</span></div>
+                </div>
+                <button class="btn btn-yape" onclick="handleYapePayment()" style="width:100%;margin-top:4px;">
+                  <i data-lucide="check-circle"></i> Ya Realice el Pago por Yape
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div> <!-- End Screen Content Area -->
+
+      <!-- Bottom Navigation Bar (Visible when logged in) -->
+      <nav id="app-navbar">
+        <button class="nav-item active" id="nav-home" onclick="navigateTo('screen-home')">
+          <i data-lucide="home"></i>
+          <span>Inicio</span>
+        </button>
+        <button class="nav-item" id="nav-doctors" onclick="navigateTo('screen-doctors')">
+          <i data-lucide="calendar"></i>
+          <span>Citas</span>
+        </button>
+        <button class="nav-item" id="nav-prescriptions" onclick="navigateTo('screen-prescriptions')">
+          <i data-lucide="pill"></i>
+          <span>Recetas</span>
+        </button>
+        <button class="nav-item" id="nav-settings" onclick="navigateTo('screen-settings')">
+          <i data-lucide="user-cog"></i>
+          <span>Cuenta</span>
+        </button>
+      </nav>
+
+      <!-- Phone Home Indicator Bar -->
+      <div class="phone-home-indicator"></div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TERMS & CONDITIONS ==================== -->
+  <div class="modal-overlay" id="modal-terms">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Términos del Uso de Información</h3>
+        <button class="btn-close-modal" onclick="closeTermsModal()">&times;</button>
+      </div>
+      <div class="modal-body text-content">
+        <p><strong>Consentimiento Informado y Protección de Datos Personales</strong></p>
+        <p>Al registrarse en <strong>MediYa</strong>, usted acepta expresamente las siguientes políticas de tratamiento de datos:</p>
+        <ol>
+          <li><strong>Uso y Finalidad:</strong> Recopilamos sus datos (Nombre, Edad, DNI, Correo, Teléfono, Contraseña) únicamente para gestionar sus citas médicas, verificar su identidad con los doctores, y enviarle los detalles de la reunión y recetas correspondientes.</li>
+          <li><strong>Confidencialidad:</strong> Su información médica e historial de recetas son privados. La base de datos está protegida bajo protocolos seguros de Turso Cloud SQLite.</li>
+          <li><strong>Compartición de Datos:</strong> Sus datos solo se compartirán con el personal de salud directamente involucrado en su cita médica. Nunca venderemos sus datos a terceros con fines comerciales.</li>
+          <li><strong>Derechos ARCO:</strong> Puede solicitar la rectificación o eliminación de sus datos en cualquier momento a través del correo de soporte clínico.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="acceptTermsAndClose()">Aceptar y Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: APPOINTMENT CONFIRMATION SUCCESS ==================== -->
+  <div class="modal-overlay" id="modal-booking-success">
+    <div class="modal-container success-container">
+      <div class="modal-body success-body animate-pop-in">
+        <div class="success-animation">
+          <div class="success-circle">
+            <i data-lucide="check" class="success-check-icon"></i>
+          </div>
+        </div>
+        <h3>¡Cita Reservada con Éxito!</h3>
+        <p id="booking-success-message">Se han enviado los detalles de la reunión por correo electrónico.</p>
+        
+        <div class="appointment-summary" id="booking-summary-details">
+          <!-- Summary info filled dynamically -->
+        </div>
+
+        <button class="btn btn-primary" onclick="closeBookingSuccessAndReturn()">
+          Volver al Menú Principal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BANNER: INSTALAR APP ==================== -->
+  <div id="install-banner" class="install-banner">
+    <div class="install-banner-icon">
+      <img src="icons/icon-192.png" alt="MediYa" />
+    </div>
+    <div class="install-banner-text">
+      <strong>Instalar MediYa</strong>
+      <span>Accede más rápido desde tu pantalla de inicio</span>
+    </div>
+    <button class="btn btn-primary install-banner-btn" id="install-banner-btn" onclick="handleInstallClick()">
+      Instalar
+    </button>
+    <button class="btn-close-modal install-banner-close" onclick="dismissInstallBanner()">&times;</button>
+  </div>
+
+  <!-- ==================== MODAL: INSTRUCCIONES iOS ==================== -->
+  <div class="modal-overlay" id="modal-ios-install">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Instalar MediYa en tu iPhone</h3>
+        <button class="btn-close-modal" onclick="closeIosInstallModal()">&times;</button>
+      </div>
+      <div class="modal-body text-content">
+        <p>Safari no permite instalar apps con un solo botón, pero toma solo unos segundos:</p>
+        <ol class="ios-steps">
+          <li>
+            <span class="ios-step-icon"><i data-lucide="share"></i></span>
+            Toca el botón <strong>Compartir</strong> en la barra inferior de Safari.
+          </li>
+          <li>
+            <span class="ios-step-icon"><i data-lucide="square-plus"></i></span>
+            Desplázate y selecciona <strong>"Agregar a pantalla de inicio"</strong>.
+          </li>
+          <li>
+            <span class="ios-step-icon"><i data-lucide="check"></i></span>
+            Toca <strong>"Agregar"</strong> en la esquina superior. ¡Listo!
+          </li>
+        </ol>
+        <p class="ios-note">Nota: este paso solo funciona desde el navegador Safari, no desde Chrome ni otras apps en iOS.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeIosInstallModal()">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container"></div>
+
+  <!-- Translations (must load before app.js) -->
+  <script src="translations.js"></script>
+  <!-- Core JavaScript Logic -->
+  <script src="app.js"></script>
+  <!-- PWA: Install prompt + Service Worker registration -->
+  <script src="pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+MediYa — Progressive Web App (PWA)
+=====================================
+
+Que se hizo:
+- manifest.json: define nombre, iconos y colores de la app instalada.
+- service-worker.js: permite que la app cargue offline y sea "instalable".
+- pwa.js: muestra el boton "Instalar" (Android/Chrome/Escritorio) y las
+  instrucciones para iPhone (Safari no tiene boton de instalar, se hace
+  con "Compartir > Agregar a pantalla de inicio").
+- icons/: iconos en varios tamanos, incluido el formato "maskable" que
+  pide Android y el apple-touch-icon que pide iOS.
+- Se agrego el banner flotante "Instalar MediYa" dentro de index.html,
+  y las etiquetas <meta> necesarias para iOS en el <head>.
+
+IMPORTANTE: la app funciona igual que antes (simulador de celular en
+pantallas grandes), pero en un celular real ocupa toda la pantalla
+gracias al media query que ya tenia tu CSS.
+
+===========================================
+PASO 1: SUBIR LA APP A INTERNET (gratis, sin codigo)
+===========================================
+Una PWA necesita estar en HTTPS para poder instalarse (con la unica
+excepcion de "localhost" para pruebas). La forma mas rapida y gratuita,
+sin necesidad de saber programar ni crear cuenta, es Netlify Drop:
+
+1. Ve a https://app.netlify.com/drop desde tu computadora.
+2. Arrastra la carpeta completa "mediya-pwa" (la que contiene index.html,
+   manifest.json, etc.) hacia esa pagina.
+3. En unos segundos te da una URL publica con HTTPS, por ejemplo:
+   https://nombre-aleatorio.netlify.app
+4. Esa es la URL que se debe convertir en codigo QR (ver Paso 2).
+
+Alternativas igual de validas: Vercel (vercel.com), GitHub Pages, o
+cualquier hosting que sirva archivos estaticos con HTTPS.
+
+===========================================
+PASO 2: GENERAR EL CODIGO QR DE ACCESO
+===========================================
+Una vez que tengas la URL publica (https://tu-app.netlify.app), compartemela
+y te genero el codigo QR final listo para imprimir o poner en un afiche.
+
+(Tambien puedes generarlo tu mismo en cualquier generador de QR gratuito
+en linea, pegando esa misma URL.)
+
+===========================================
+PASO 3: PROBAR LA INSTALACION
+===========================================
+- Android / Chrome / Edge (celular o PC): al entrar al link aparecera el
+  banner "Instalar MediYa" en la parte inferior. Tambien pueden instalarla
+  desde el menu del navegador ("Agregar a pantalla de inicio" o el icono
+  de instalar en la barra de direcciones).
+- iPhone (Safari): aparecera el mismo banner, pero al tocar "Instalar" se
+  abrira un modal con los 3 pasos manuales (Compartir > Agregar a pantalla
+  de inicio > Agregar), porque Apple no permite instalacion con un clic
+  desde el navegador. IMPORTANTE: debe abrirse desde Safari, no desde
+  Chrome ni desde dentro de otra app (Instagram, WhatsApp, etc.), porque
+  esos navegadores integrados no permiten agregar a pantalla de inicio.
+
+===========================================
+NOTAS TECNICAS
+===========================================
+- El Service Worker cachea los archivos propios (html, css, js) para que
+  la app cargue rapido y funcione sin conexion tras la primera visita.
+  Los datos (citas, recetas, etc.) siguen usando localStorage como antes.
+- Si actualizas el codigo despues de que la gente ya instalo la app,
+  cambia el numero de version en service-worker.js
+  (CACHE_NAME = 'mediya-cache-v1' -> 'v2') para forzar la actualizacion
+  del cache en los dispositivos ya instalados.
+- Si compartes el link dentro de WhatsApp o Instagram, recomienda a los
+  usuarios de iPhone abrirlo con el boton "Abrir en Safari" que suele
+  aparecer, ya que el navegador integrado de esas apps no permite instalar.
