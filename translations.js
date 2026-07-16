@@ -52,6 +52,10 @@ const TRANSLATIONS = {
     yapeStep2: 'Busca el número +51 994 677 070 y realiza la transferencia.',
     yapeStep3: 'Presiona el botón de abajo para confirmar.',
     yapeDone: 'Ya Realicé el Pago por Yape',
+    recetasMuyBien: '¡Muy bien!',
+    recetasVacio: 'no tienes ninguna receta pendiente',
+    offlineTitle: 'Consultas Offline',
+    offlineDesc: 'Escribe tus síntomas sin conexión y sincronízalos después.',
   },
   en: {
     greet: 'Hello,', healthProtected: 'Your health is protected',
@@ -93,6 +97,10 @@ const TRANSLATIONS = {
     yapeStep2: 'Search for +51 994 677 070 and make the transfer.',
     yapeStep3: 'Press the button below to confirm payment.',
     yapeDone: 'I Already Paid via Yape',
+    recetasMuyBien: 'Great!',
+    recetasVacio: 'you have no pending prescriptions',
+    offlineTitle: 'Offline Consultations',
+    offlineDesc: 'Write down symptoms without connection and sync them later.',
   },
   ay: {
     // Aymara
@@ -135,6 +143,10 @@ const TRANSLATIONS = {
     yapeStep2: '+51 994 677 070 maskiriw, pagaña.',
     yapeStep3: 'Ukhamaraki checkakipaña.',
     yapeDone: 'Yape uñjataña',
+    recetasMuyBien: 'Waliki!',
+    recetasVacio: 'janiw jamp\'i pendientes utjkiti',
+    offlineTitle: 'Offline Tantachawi',
+    offlineDesc: 'Uru usuru maskataña, syncing juk\'ukiña.',
   },
   qu: {
     // Runasimi (Quechua)
@@ -177,6 +189,10 @@ const TRANSLATIONS = {
     yapeStep2: '+51 994 677 070 maskiy, paganiy.',
     yapeStep3: 'Ukumanta botonpi tiyay.',
     yapeDone: 'Yape pagataña',
+    recetasMuyBien: 'Allinmi!',
+    recetasVacio: 'manas qura pendientes kanchu',
+    offlineTitle: 'Offline Taripayta',
+    offlineDesc: 'Qam unqusqaykita qillqariy, syncarichiy qhipata.',
   }
 };
 
@@ -211,4 +227,7 @@ function changeLang(lang) {
   currentLang = lang;
   localStorage.setItem('medi_lang', lang);
   applyTranslations();
+  if (typeof onLanguageChanged === 'function') {
+    onLanguageChanged();
+  }
 }

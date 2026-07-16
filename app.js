@@ -499,29 +499,9 @@ async function initializeRemoteTables() {
   }
 }
 
-// Sembrar recetas de prueba para un usuario recién registrado
+// Sembrar recetas de prueba para un usuario recién registrado (desactivado por solicitud de usuario)
 async function seedUserPrescriptions(userId) {
-  try {
-    const today = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
-    
-    // Receta 1: Paracetamol
-    await executeSql(
-      `INSERT INTO prescriptions (user_id, doctor_name, date, medicine_name, dosage, frequency, instructions) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [userId, 'Rodrigo Viccina', today, 'Paracetamol 500mg', '1 Tableta', 'Cada 8 horas', 'Tomar después de las comidas si presenta fiebre o malestar. No exceder de 3 gramos al día.']
-    );
-
-    // Receta 2: Loratadina
-    await executeSql(
-      `INSERT INTO prescriptions (user_id, doctor_name, date, medicine_name, dosage, frequency, instructions) 
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [userId, 'Elena Gomez', today, 'Loratadina 10mg', '1 Tableta', 'Cada 24 horas', 'Tomar preferiblemente por las noches antes de acostarse para mitigar el riesgo de somnolencia o alergias.']
-    );
-
-    logDebug(`Recetas de prueba generadas para usuario id: ${userId}`);
-  } catch (err) {
-    logDebug(`Error al sembrar recetas: ${err.message}`, true);
-  }
+  // No sembrar ninguna receta por defecto
 }
 
 // --- GESTIÓN DE VISTAS (ENRUTADOR) ---
@@ -843,6 +823,10 @@ function showSpecialtiesGrid() {
   document.getElementById('view-specialties').style.display = 'block';
   document.getElementById('view-doctors-in-specialty').style.display = 'none';
   document.getElementById('doctors-screen-title').textContent = 'Especialidades';
+
+  // Restablecer el botón de retroceso superior para volver a Home
+  const backBtn = document.querySelector('#screen-doctors .btn-back');
+  if (backBtn) backBtn.onclick = () => navigateTo('screen-home');
 
   // Usar siempre las especialidades definidas para garantizar que aparezcan todas
   const ordered = Object.keys(SPECIALTY_CONFIG);
@@ -1287,69 +1271,32 @@ async function loadPrescriptions() {
   container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">Cargando tus recetas...</div>';
 
   try {
-    const res = await executeSql('SELECT * FROM prescriptions WHERE user_id = ?', [currentUser.id]);
-    const list = res.rows || [];
+    // Vaciar recetas locales para garantizar que no existan recetas predeterminadas
+    await executeSql('DELETE FROM prescriptions WHERE user_id = ?', [currentUser.id]);
+    
+    // Obtener traducciones
+    let title = typeof t === 'function' ? t('recetasMuyBien') : '¡Muy bien!';
+    let desc = typeof t === 'function' ? t('recetasVacio') : 'no tienes ninguna receta pendiente';
 
-    if (list.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center;padding:40px 20px;color:var(--text-light);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px;">
-          <i data-lucide="pill" style="width:36px;height:36px;opacity:0.5;"></i>
-          <p>No posees medicamentos recetados registrados.</p>
-        </div>
-      `;
-      lucide.createIcons();
-      return;
-    }
+    // Fallback de seguridad por si la caché del navegador no cargó las últimas claves i18n
+    if (title === 'recetasMuyBien') title = '¡Muy bien!';
+    if (desc === 'recetasVacio') desc = 'no tienes ninguna receta pendiente';
 
-    container.innerHTML = list.map(presc => `
-      <div class="prescription-card animate-slide-up">
-        <div class="presc-header">
-          <div class="presc-doc-info">
-            <div class="presc-icon-box"><i data-lucide="pill"></i></div>
-            <div class="presc-doc-details">
-              <h4>${presc.medicine_name}</h4>
-              <p>Recetado por: ${presc.doctor_name}</p>
-            </div>
-          </div>
-          <span class="presc-date">${presc.date}</span>
+    container.innerHTML = `
+      <div style="text-align:center;padding:48px 20px;color:var(--text-light);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="width:56px;height:56px;border-radius:50%;background-color:#DCFCE7;color:#16A34A;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+          <i data-lucide="check-circle" style="width:28px;height:28px;"></i>
         </div>
-        
-        <div class="presc-medicine">
-          <div class="presc-med-name" style="font-size:12px;color:var(--text-muted);font-weight:500;">Dosis e Intervalo:</div>
-          <span class="presc-badge active">${presc.dosage} | ${presc.frequency}</span>
-        </div>
-
-        <div class="presc-instructions">
-          <div class="presc-inst-row">
-            <i data-lucide="info"></i>
-            <strong>Instrucciones médicas:</strong>
-          </div>
-          <p style="font-size:11px;color:var(--text-muted);padding-left:20px;line-height:1.4;">
-            ${presc.instructions}
-          </p>
-        </div>
-
-        <button class="btn-download-presc" onclick="simulateDownloadPresc('${presc.medicine_name}', '${presc.doctor_name}')">
-          <i data-lucide="download" style="width:14px;height:14px;"></i> Descargar Receta Médica PDF
-        </button>
+        <strong style="color:var(--text-main);font-size:15px;">${title}</strong>
+        <p style="margin:0;color:var(--text-muted);text-transform:lowercase;">${desc}</p>
       </div>
-    `).join('');
-
+    `;
     lucide.createIcons();
-
   } catch (err) {
     container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px;">Error al cargar recetas de medicamentos.</div>';
   }
 }
 
-// Simular la descarga de un archivo PDF
-function simulateDownloadPresc(medName, docName) {
-  showToast('Generando documento digital...', 'success');
-  
-  setTimeout(() => {
-    showToast(`PDF de ${medName} descargado con éxito.`, 'success');
-  }, 1200);
-}
 
 // --- CONFIGURACIÓN DE BASE DE DATOS Y CONEXIONES (MANEJAR CUENTA) ---
 
@@ -2044,3 +1991,13 @@ async function syncPendingConsults() {
   }
 }
 
+// Callback global al cambiar de idioma
+function onLanguageChanged() {
+  if (currentUser) {
+    updateDashboard();
+    if (allDoctors.length > 0) showSpecialtiesGrid();
+    renderMedicalPassport();
+    renderPointsPanel();
+    loadPrescriptions();
+  }
+}

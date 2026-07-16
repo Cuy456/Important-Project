@@ -48,16 +48,6 @@
       <!-- Phone Speaker -->
       <div class="phone-speaker"></div>
 
-      <!-- Phone Status Bar -->
-      <div class="status-bar">
-        <span class="status-time" id="status-time">12:00</span>
-        <div class="status-icons">
-          <i data-lucide="signal" class="status-icon"></i>
-          <i data-lucide="wifi" class="status-icon"></i>
-          <i data-lucide="battery" class="status-icon"></i>
-        </div>
-      </div>
-
       <!-- Main Screen Content Area -->
       <div id="screen-content">
 
@@ -254,7 +244,7 @@
             </div>
 
             <div class="menu-sections">
-              <h3 class="menu-title">¿Qué deseas hacer hoy?</h3>
+              <h3 class="menu-title" data-i18n="menuTitle">¿Qué deseas hacer hoy?</h3>
 
               <!-- Core Option 1: Book Appointment (Agendar Cita) -->
               <div class="menu-option-card animate-slide-up" onclick="startBookingFlow()">
@@ -262,8 +252,8 @@
                   <i data-lucide="calendar-plus"></i>
                 </div>
                 <div class="option-details">
-                  <h4>Agendar Cita con Médicos</h4>
-                  <p>Busca un especialista y reserva una videoconsulta de inmediato.</p>
+                  <h4 data-i18n="bookAppt">Agendar Cita con Médicos</h4>
+                  <p data-i18n="bookDesc">Busca un especialista y reserva una videoconsulta de inmediato.</p>
                 </div>
                 <i data-lucide="chevron-right" class="arrow-icon"></i>
               </div>
@@ -274,8 +264,8 @@
                   <i data-lucide="pill"></i>
                 </div>
                 <div class="option-details">
-                  <h4>Medicamentos Recetados</h4>
-                  <p>Revisa tus recetas activas, dosis indicadas y descárgalas.</p>
+                  <h4 data-i18n="medicines">Medicamentos Recetados</h4>
+                  <p data-i18n="medDesc">Revisa tus recetas activas, dosis indicadas y descárgalas.</p>
                 </div>
                 <i data-lucide="chevron-right" class="arrow-icon"></i>
               </div>
@@ -286,8 +276,8 @@
                   <i data-lucide="wifi-off"></i>
                 </div>
                 <div class="option-details">
-                  <h4>Consultas Offline</h4>
-                  <p>Escribe tus síntomas sin conexión y sincronízalos después.</p>
+                  <h4 data-i18n="offlineTitle">Consultas Offline</h4>
+                  <p data-i18n="offlineDesc">Escribe tus síntomas sin conexión y sincronízalos después.</p>
                 </div>
                 <i data-lucide="chevron-right" class="arrow-icon"></i>
               </div>
@@ -296,10 +286,10 @@
 
             <!-- Next Scheduled Appointment section -->
             <div class="upcoming-appointment animate-slide-up delay-2">
-              <h3 class="menu-title">Próxima Consulta</h3>
+              <h3 class="menu-title" data-i18n="nextConsult">Próxima Consulta</h3>
               <div id="upcoming-appointment-card" class="appointment-card empty">
                 <i data-lucide="calendar"></i>
-                <p id="upcoming-appointment-text">No tienes citas programadas por el momento.</p>
+                <p id="upcoming-appointment-text" data-i18n="noAppts">No tienes citas programadas por el momento.</p>
               </div>
             </div>
 
@@ -516,12 +506,12 @@
             <button class="btn-back" onclick="navigateTo('screen-home')">
               <i data-lucide="chevron-left"></i>
             </button>
-            <h2>Mis Recetas</h2>
+            <h2 data-i18n="navRecetas">Mis Recetas</h2>
             <div class="header-placeholder"></div>
           </div>
 
           <div class="screen-body">
-            <p class="section-desc">Aquí encontrarás los medicamentos recetados por tus doctores.</p>
+            <p class="section-desc" data-i18n="medDesc">Aquí encontrarás los medicamentos recetados por tus doctores.</p>
             
             <div class="prescriptions-list" id="prescriptions-list-container">
               <!-- Prescriptions will be loaded here dynamically via JS -->
@@ -535,7 +525,7 @@
             <button class="btn-back" id="settings-back-btn" onclick="navigateTo('screen-home')">
               <i data-lucide="chevron-left"></i>
             </button>
-            <h2>Manejar Cuenta</h2>
+            <h2 data-i18n="manageAccount">Manejar Cuenta</h2>
             <div class="header-placeholder"></div>
           </div>
 
@@ -544,13 +534,13 @@
             <!-- Tab switcher -->
             <div class="settings-tabs">
               <button class="settings-tab-btn active" id="tab-btn-account" onclick="switchSettingsTab('account')">
-                <i data-lucide="user-cog"></i> Mi Cuenta
+                <i data-lucide="user-cog"></i> <span data-i18n="myAccount">Mi Cuenta</span>
               </button>
               <button class="settings-tab-btn" id="tab-btn-medical" onclick="switchSettingsTab('medical')">
-                <i data-lucide="file-heart"></i> Historial
+                <i data-lucide="file-heart"></i> <span data-i18n="medHistory">Historial</span>
               </button>
               <button class="settings-tab-btn" id="tab-btn-points" onclick="switchSettingsTab('points')">
-                <i data-lucide="star"></i> Puntos
+                <i data-lucide="star"></i> <span data-i18n="points">Puntos</span>
               </button>
             </div>
 
@@ -598,44 +588,9 @@
                 </button>
               </form>
 
-              <hr style="border:0;border-top:1px solid var(--border-color);margin:16px 0;">
-
-              <button class="btn btn-danger" id="btn-logout" onclick="handleLogout()">
+              <button class="btn btn-danger" id="btn-logout" onclick="handleLogout()" style="margin-top:16px;width:100%;">
                 <i data-lucide="log-out"></i> Cerrar Sesion del Paciente
               </button>
-
-              <details class="advanced-db-settings" style="font-size:12px;color:var(--text-muted);">
-                <summary style="cursor:pointer;padding:10px 0;font-weight:600;">Configuracion de Base de Datos (Avanzado)</summary>
-                <div style="margin-top:10px;display:flex;flex-direction:column;gap:12px;">
-                  <div class="db-status-badge disconnected" id="db-status-badge">
-                    <span class="status-dot"></span>
-                    <span class="status-text">Desconectado (Modo Demo Local)</span>
-                  </div>
-                  <div class="form-group">
-                    <label for="settings-db-url">URL de Base de Datos Turso</label>
-                    <div class="input-wrapper">
-                      <i data-lucide="link" class="input-icon"></i>
-                      <input type="text" id="settings-db-url" placeholder="libsql://tu-db.turso.io" value="libsql://datos-del-registro-cafeconredbull.aws-us-east-2.turso.io">
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label for="settings-db-token">Token de Autenticacion Turso</label>
-                    <div class="input-wrapper">
-                      <i data-lucide="key" class="input-icon"></i>
-                      <input type="password" id="settings-db-token" placeholder="Ingresa tu TURSO_AUTH_TOKEN">
-                    </div>
-                  </div>
-                  <div class="form-group-checkbox" style="gap:8px;margin:5px 0;">
-                    <input type="checkbox" id="settings-demo-mode" checked onchange="toggleDemoMode(this.checked)">
-                    <label for="settings-demo-mode">Usar Modo Demo Local (guarda en localStorage)</label>
-                  </div>
-                  <div style="display:flex;gap:8px;">
-                    <button type="button" class="btn btn-secondary btn-submit" onclick="saveDatabaseConfig()" style="font-size:12px;padding:10px;">Guardar Conexion</button>
-                    <button type="button" class="btn btn-outline btn-submit" id="btn-init-tables" onclick="initializeRemoteTables()" style="font-size:12px;padding:10px;">Crear Tablas</button>
-                  </div>
-                  <div class="db-debug-output" id="db-debug-output" style="max-height:80px;"></div>
-                </div>
-              </details>
             </div>
 
             <!-- ===== PANEL 2: HISTORIAL MEDICO (FORMATO PASAPORTE) ===== -->
@@ -971,19 +926,19 @@
       <nav id="app-navbar">
         <button class="nav-item active" id="nav-home" onclick="navigateTo('screen-home')">
           <i data-lucide="home"></i>
-          <span>Inicio</span>
+          <span data-i18n="navHome">Inicio</span>
         </button>
         <button class="nav-item" id="nav-doctors" onclick="navigateTo('screen-doctors')">
           <i data-lucide="calendar"></i>
-          <span>Citas</span>
+          <span data-i18n="navCitas">Citas</span>
         </button>
         <button class="nav-item" id="nav-prescriptions" onclick="navigateTo('screen-prescriptions')">
           <i data-lucide="pill"></i>
-          <span>Recetas</span>
+          <span data-i18n="navRecetas">Recetas</span>
         </button>
         <button class="nav-item" id="nav-settings" onclick="navigateTo('screen-settings')">
           <i data-lucide="user-cog"></i>
-          <span>Cuenta</span>
+          <span data-i18n="navCuenta">Cuenta</span>
         </button>
       </nav>
 
