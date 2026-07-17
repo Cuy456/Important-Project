@@ -57,13 +57,14 @@ const localDb = {
     return { affected_row_count: 1, last_insert_rowid: newRow.id };
   },
   initDefaults: () => {
-    // Si no existen 16 doctores (2 por especialidad), inicializarlos/actualizarlos
+    // Si no existen 17 doctores (2 por especialidad + Marco Sanchez Moreno), inicializarlos/actualizarlos
     const currentDocs = localDb.get('doctors');
-    if (!localStorage.getItem('medi_db_doctors') || currentDocs.length !== 16) {
+    if (!localStorage.getItem('medi_db_doctors') || currentDocs.length !== 17) {
       const defaultDoctors = [
         // Medicina General
         { id: 1, name: 'Hector Ortecho', specialty: 'Medicina General', cmp: 'CMP 088891', rating: 5.0, reviews: 316, avatar: 'HO', bio: 'Médico cirujano especializado en medicina general, prevención de la salud y seguimiento de patologías agudas y crónicas.' },
         { id: 2, name: 'Rodrigo Viccina', specialty: 'Medicina General', cmp: 'CMP 101602', rating: 4.8, reviews: 71, avatar: 'RV', bio: 'Profesional dedicado al cuidado integral del paciente. Experto en diagnóstico oportuno y control preventivo.' },
+        { id: 17, name: 'Marco Sanchez Moreno', specialty: 'Medicina General', cmp: 'CMP 68082', rating: 5.0, reviews: 0, avatar: 'MS', photo: 'doctors/marco-sanchez-moreno.jpg', bio: 'Médico general comprometido con la atención integral y cercana del paciente.' },
         // Pediatría
         { id: 3, name: 'Carlos Mendoza', specialty: 'Pediatría', cmp: 'CMP 072341', rating: 5.0, reviews: 210, avatar: 'CM', bio: 'Pediatra con más de 15 años de experiencia en atención infantil, vacunación y desarrollo psicomotor.' },
         { id: 4, name: 'Ana Torres Rivas', specialty: 'Pediatría', cmp: 'CMP 091234 | RNE 31200', rating: 4.9, reviews: 182, avatar: 'AT', bio: 'Especialista en pediatría neonatal y enfermedades infantiles infecciosas. Atención cálida y personalizada.' },
@@ -246,7 +247,8 @@ function simulateSqlOnLocalStorage(sql, args) {
         doctor_name: doc ? doc.name : 'Médico',
         doctor_specialty: doc ? doc.specialty : 'General',
         doctor_cmp: doc ? doc.cmp : 'CMP 100000',
-        doctor_avatar: doc ? doc.avatar : 'M'
+        doctor_avatar: doc ? doc.avatar : 'M',
+        doctor_photo: doc ? doc.photo : null
       }],
       affected_row_count: 0
     };
@@ -336,7 +338,8 @@ function simulateSqlOnLocalStorage(sql, args) {
           ...a,
           doctor_name: doc.name || 'Médico',
           doctor_specialty: doc.specialty || 'General',
-          avatar: doc.avatar || 'M'
+          avatar: doc.avatar || 'M',
+          doctor_photo: doc.photo || null
         };
       })
       .sort((a, b) => b.id - a.id); // Más reciente primero
@@ -414,6 +417,7 @@ async function initializeRemoteTables() {
         rating REAL, 
         reviews INTEGER,
         avatar TEXT, 
+        photo TEXT,
         bio TEXT
       );
     `);
@@ -445,45 +449,46 @@ async function initializeRemoteTables() {
 
     logDebug('Tablas creadas con éxito.');
 
-    // Verificar si hay doctores. Si no son exactamente 16 (2 por especialidad), limpiar y re-sembrar.
+    // Verificar si hay doctores. Si no son exactamente 17 (2 por especialidad + Marco Sanchez Moreno), limpiar y re-sembrar.
     const checkDocs = await executeSql('SELECT COUNT(*) as count FROM doctors');
     const docCount = (checkDocs.rows && checkDocs.rows[0]) ? checkDocs.rows[0].count : 0;
     
-    if (docCount !== 16) {
-      logDebug(`Sembrando o actualizando catálogo a 16 médicos (detectados: ${docCount})...`);
+    if (docCount !== 17) {
+      logDebug(`Sembrando o actualizando catálogo a 17 médicos (detectados: ${docCount})...`);
       await executeSql('DELETE FROM doctors');
 
       const defaultDocs = [
         // Medicina General
-        ['Hector Ortecho', 'Medicina General', 'CMP 088891', 5.0, 316, 'HO', 'Médico cirujano especializado en medicina general, prevención de la salud y seguimiento de patologías agudas y crónicas.'],
-        ['Rodrigo Viccina', 'Medicina General', 'CMP 101602', 4.8, 71, 'RV', 'Profesional dedicado al cuidado integral del paciente. Experto en diagnóstico oportuno y control preventivo.'],
+        ['Hector Ortecho', 'Medicina General', 'CMP 088891', 5.0, 316, 'HO', null, 'Médico cirujano especializado en medicina general, prevención de la salud y seguimiento de patologías agudas y crónicas.'],
+        ['Rodrigo Viccina', 'Medicina General', 'CMP 101602', 4.8, 71, 'RV', null, 'Profesional dedicado al cuidado integral del paciente. Experto en diagnóstico oportuno y control preventivo.'],
+        ['Marco Sanchez Moreno', 'Medicina General', 'CMP 68082', 5.0, 0, 'MS', 'doctors/marco-sanchez-moreno.jpg', 'Médico general comprometido con la atención integral y cercana del paciente.'],
         // Pediatría
-        ['Carlos Mendoza', 'Pediatría', 'CMP 072341', 5.0, 210, 'CM', 'Pediatra con más de 15 años de experiencia en atención infantil, vacunación y desarrollo psicomotor.'],
-        ['Ana Torres Rivas', 'Pediatría', 'CMP 091234 | RNE 31200', 4.9, 182, 'AT', 'Especialista en pediatría neonatal y enfermedades infantiles infecciosas. Atención cálida y personalizada.'],
+        ['Carlos Mendoza', 'Pediatría', 'CMP 072341', 5.0, 210, 'CM', null, 'Pediatra con más de 15 años de experiencia en atención infantil, vacunación y desarrollo psicomotor.'],
+        ['Ana Torres Rivas', 'Pediatría', 'CMP 091234 | RNE 31200', 4.9, 182, 'AT', null, 'Especialista en pediatría neonatal y enfermedades infantiles infecciosas. Atención cálida y personalizada.'],
         // Ginecología
-        ['Lucía Vargas Chávez', 'Ginecología', 'CMP 083421 | RNE 42100', 5.0, 295, 'LV', 'Ginecóloga-obstetra especializada en salud reproductiva femenina, control prenatal y colposcopía.'],
-        ['Carmen Flores Díaz', 'Ginecología', 'CMP 079812 | RNE 38910', 4.9, 154, 'CF', 'Especialista en endocrinología ginecológica, menopausia y fertilidad. Enfoque integral y preventivo.'],
+        ['Lucía Vargas Chávez', 'Ginecología', 'CMP 083421 | RNE 42100', 5.0, 295, 'LV', null, 'Ginecóloga-obstetra especializada en salud reproductiva femenina, control prenatal y colposcopía.'],
+        ['Carmen Flores Díaz', 'Ginecología', 'CMP 079812 | RNE 38910', 4.9, 154, 'CF', null, 'Especialista en endocrinología ginecológica, menopausia y fertilidad. Enfoque integral y preventivo.'],
         // Cardiología
-        ['Eduardo Salcedo', 'Cardiología', 'CMP 062341 | RNE 21004', 4.9, 340, 'ES', 'Cardiólogo clínico experto en prevención cardiovascular, ecocardiografía y tratamiento de hipertensión arterial.'],
-        ['Pilar Navarro Ríos', 'Cardiología', 'CMP 074523 | RNE 29803', 5.0, 198, 'PN', 'Especialista en insuficiencia cardíaca, arritmias y rehabilitación cardíaca. Atención humanizada.'],
+        ['Eduardo Salcedo', 'Cardiología', 'CMP 062341 | RNE 21004', 4.9, 340, 'ES', null, 'Cardiólogo clínico experto en prevención cardiovascular, ecocardiografía y tratamiento de hipertensión arterial.'],
+        ['Pilar Navarro Ríos', 'Cardiología', 'CMP 074523 | RNE 29803', 5.0, 198, 'PN', null, 'Especialista en insuficiencia cardíaca, arritmias y rehabilitación cardíaca. Atención humanizada.'],
         // Dermatología
-        ['Elena Gomez', 'Dermatología', 'CMP 094321 | RNE 44521', 5.0, 240, 'EG', 'Especialista en dermatología clínica y estética, detección precoz de cáncer de piel, acné y dermatitis.'],
-        ['Jorge Castillo Vera', 'Dermatología', 'CMP 088102 | RNE 40231', 4.8, 167, 'JC', 'Dermatólogo con experiencia en urticaria, psoriasis y dermatoscopia. Consultas de diagnóstico digital.'],
+        ['Elena Gomez', 'Dermatología', 'CMP 094321 | RNE 44521', 5.0, 240, 'EG', null, 'Especialista en dermatología clínica y estética, detección precoz de cáncer de piel, acné y dermatitis.'],
+        ['Jorge Castillo Vera', 'Dermatología', 'CMP 088102 | RNE 40231', 4.8, 167, 'JC', null, 'Dermatólogo con experiencia en urticaria, psoriasis y dermatoscopia. Consultas de diagnóstico digital.'],
         // Psicología
-        ['Valentina Cruz Soto', 'Psicología', 'CPsP 12341', 5.0, 312, 'VC', 'Psicóloga clínica especializada en terapia cognitivo-conductual, ansiedad, depresión y trauma.'],
-        ['Roberto Paz Huanca', 'Psicología', 'CPsP 09872', 4.9, 201, 'RP', 'Experto en salud mental, manejo del estrés, psicología familiar y terapia de pareja.'],
+        ['Valentina Cruz Soto', 'Psicología', 'CPsP 12341', 5.0, 312, 'VC', null, 'Psicóloga clínica especializada en terapia cognitivo-conductual, ansiedad, depresión y trauma.'],
+        ['Roberto Paz Huanca', 'Psicología', 'CPsP 09872', 4.9, 201, 'RP', null, 'Experto en salud mental, manejo del estrés, psicología familiar y terapia de pareja.'],
         // Nutrición
-        ['Sofía Medina Lara', 'Nutrición', 'CNP 8431', 5.0, 278, 'SM', 'Nutricionista clínica experta en planes alimenticios personalizados, diabetes, obesidad y alimentación infantil.'],
-        ['Diego Romero Quispe', 'Nutrición', 'CNP 7219', 4.8, 134, 'DR', 'Especialista en nutrición deportiva, control de peso y enfermedades metabólicas. Seguimiento virtual completo.'],
+        ['Sofía Medina Lara', 'Nutrición', 'CNP 8431', 5.0, 278, 'SM', null, 'Nutricionista clínica experta en planes alimenticios personalizados, diabetes, obesidad y alimentación infantil.'],
+        ['Diego Romero Quispe', 'Nutrición', 'CNP 7219', 4.8, 134, 'DR', null, 'Especialista en nutrición deportiva, control de peso y enfermedades metabólicas. Seguimiento virtual completo.'],
         // Medicina Interna
-        ['Álvaro Huanca Mamani', 'Medicina Interna', 'CMP 051823 | RNE 18420', 5.0, 389, 'AH', 'Internista con amplia trayectoria en enfermedades sistémicas complejas, diagnóstico diferencial y polifarmacia.'],
-        ['Teresa Ríos Apaza', 'Medicina Interna', 'CMP 067341 | RNE 25103', 4.9, 220, 'TR', 'Especialista en enfermedades autoinmunes, reumatología e infecciología. Atención integral y empática.'],
+        ['Álvaro Huanca Mamani', 'Medicina Interna', 'CMP 051823 | RNE 18420', 5.0, 389, 'AH', null, 'Internista con amplia trayectoria en enfermedades sistémicas complejas, diagnóstico diferencial y polifarmacia.'],
+        ['Teresa Ríos Apaza', 'Medicina Interna', 'CMP 067341 | RNE 25103', 4.9, 220, 'TR', null, 'Especialista en enfermedades autoinmunes, reumatología e infecciología. Atención integral y empática.'],
       ];
 
       
       for (const doc of defaultDocs) {
         await executeSql(
-          'INSERT INTO doctors (name, specialty, cmp, rating, reviews, avatar, bio) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO doctors (name, specialty, cmp, rating, reviews, avatar, photo, bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
           doc
         );
       }
@@ -681,7 +686,7 @@ async function updateDashboard() {
   // Buscar última cita agendada
   try {
     const res = await executeSql(
-      'SELECT a.*, d.name as doctor_name, d.specialty as doctor_specialty FROM appointments a JOIN doctors d ON a.doctor_id = d.id WHERE a.user_id = ? ORDER BY a.id DESC LIMIT 1',
+      'SELECT a.*, d.name as doctor_name, d.specialty as doctor_specialty, d.photo as doctor_photo FROM appointments a JOIN doctors d ON a.doctor_id = d.id WHERE a.user_id = ? ORDER BY a.id DESC LIMIT 1',
       [currentUser.id]
     );
 
@@ -692,7 +697,7 @@ async function updateDashboard() {
       card.className = 'appointment-card filled';
       card.innerHTML = `
         <div class="app-doc-info" style="cursor:pointer;" onclick="viewAppointmentZoom(${app.id})">
-          <div class="app-doc-avatar">${app.doctor_name.split(' ').slice(-1)[0].charAt(0)}</div>
+          ${docAvatarHtml(app.doctor_photo, app.doctor_name.split(' ').slice(-1)[0].charAt(0), app.doctor_name, 'app-doc-avatar')}
           <div style="flex:1; text-align:left;">
             <h5 style="margin:0;font-size:13px;font-weight:700;">${app.doctor_name}</h5>
             <p style="margin:0;font-size:11px;color:var(--text-muted);">${app.doctor_specialty}</p>
@@ -791,6 +796,17 @@ async function loadDoctors() {
   }
   // Siempre empezar mostrando la cuadrícula de especialidades
   showSpecialtiesGrid();
+}
+
+// Genera el HTML del avatar de un médico: usa su foto real si tiene una
+// asignada (campo `photo`), o cae de vuelta a un círculo con sus iniciales.
+function docAvatarHtml(photo, initials, name, className, extraStyle) {
+  const cls = className || 'doc-circle-avatar';
+  const style = extraStyle || '';
+  if (photo) {
+    return `<div class="${cls} has-photo" style="${style}"><img src="${photo}" alt="${name || 'Médico'}" loading="lazy"></div>`;
+  }
+  return `<div class="${cls}" style="${style}">${initials || 'M'}</div>`;
 }
 
 // Configuración de especialidades (emoji, nombre, color)
@@ -900,7 +916,7 @@ function renderDoctorsList(list) {
     return `
       <div class="doctor-card-vertical animate-slide-up">
         <div class="doc-card-header">
-          <div class="doc-circle-avatar" style="border-color:${color};">${doc.avatar}</div>
+          ${docAvatarHtml(doc.photo, doc.avatar, doc.name, 'doc-circle-avatar', `border-color:${color};`)}
         </div>
         <div class="doc-card-body">
           <h4 class="doc-card-name">${doc.name}</h4>
@@ -961,7 +977,7 @@ async function selectDoctorForBooking(doctorId) {
   // Llenar datos de médico en la pantalla de reserva
   const card = document.getElementById('booking-doctor-card');
   card.innerHTML = `
-    <div class="doc-circle-avatar" style="width:54px;height:54px;font-size:16px;border-width:2px;margin:0;">${selectedDoctor.avatar}</div>
+    ${docAvatarHtml(selectedDoctor.photo, selectedDoctor.avatar, selectedDoctor.name, 'doc-circle-avatar', 'width:54px;height:54px;font-size:16px;border-width:2px;margin:0;')}
     <div class="doc-info" style="text-align:left;flex:1;">
       <h4 class="doc-card-name" style="font-size:14px;text-align:left;">${selectedDoctor.name}</h4>
       <span class="doc-card-specialty" style="font-size:11px;">${selectedDoctor.specialty}</span>
@@ -1103,7 +1119,7 @@ function selectTime(time) {
 async function viewAppointmentZoom(appointmentId) {
   try {
     const res = await executeSql(
-      'SELECT a.*, d.name as doctor_name, d.specialty as doctor_specialty, d.cmp as doctor_cmp, d.avatar as doctor_avatar FROM appointments a JOIN doctors d ON a.doctor_id = d.id WHERE a.id = ?',
+      'SELECT a.*, d.name as doctor_name, d.specialty as doctor_specialty, d.cmp as doctor_cmp, d.avatar as doctor_avatar, d.photo as doctor_photo FROM appointments a JOIN doctors d ON a.doctor_id = d.id WHERE a.id = ?',
       [appointmentId]
     );
     
@@ -1112,7 +1128,7 @@ async function viewAppointmentZoom(appointmentId) {
       
       // Llenar datos de médico en la pantalla de teleconsulta Zoom
       document.getElementById('detail-doctor-container').innerHTML = `
-        <div class="doc-circle-avatar" style="width:54px;height:54px;font-size:16px;border-width:2px;margin:0;">${app.doctor_avatar}</div>
+        ${docAvatarHtml(app.doctor_photo, app.doctor_avatar, app.doctor_name, 'doc-circle-avatar', 'width:54px;height:54px;font-size:16px;border-width:2px;margin:0;')}
         <div class="doc-info" style="text-align:left;flex:1;">
           <h4 class="doc-card-name" style="font-size:14px;text-align:left;margin:0;">${app.doctor_name}</h4>
           <span class="doc-card-specialty" style="font-size:11px;color:var(--text-muted);display:block;margin-top:2px;">${app.doctor_specialty}</span>
@@ -1150,7 +1166,7 @@ async function confirmBooking() {
   // Llenar el banner de resumen en la pantalla de pago
   const card = document.getElementById('payment-summary-card');
   card.innerHTML = `
-    <div class="ps-avatar">${selectedDoctor.avatar}</div>
+    ${docAvatarHtml(selectedDoctor.photo, selectedDoctor.avatar, selectedDoctor.name, 'ps-avatar')}
     <div class="ps-info">
       <h4>${selectedDoctor.name}</h4>
       <p>${selectedDoctor.specialty}<br>${selectedDate.dateString} · ${selectedTime}</p>

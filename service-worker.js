@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mediya-cache-v2';
+const CACHE_NAME = 'mediya-cache-v3';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -10,6 +10,7 @@ const ASSETS_TO_CACHE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './doctors/marco-sanchez-moreno.jpg',
 ];
 
 // Instalación: precachear los recursos base
